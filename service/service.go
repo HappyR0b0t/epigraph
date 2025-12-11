@@ -20,6 +20,7 @@ func NewQuoteService(c *client.Client) *QuoteService {
 
 func (s *QuoteService) GetQuote(topic, author, lang, qType string) (*domain.QuoteResponse, error) {
 	// Step 1: Search for books
+	fmt.Printf("Searching for books: topic=%s, author=%s, lang=%s\n", topic, author, lang)
 	books, err := s.client.SearchBooks(topic, author, lang)
 	if err != nil {
 		return nil, err
@@ -34,7 +35,9 @@ func (s *QuoteService) GetQuote(topic, author, lang, qType string) (*domain.Quot
 	})
 
 	// Iterate through books until we find one that works
-	for _, book := range books {
+	fmt.Printf("Found %d books. Iterating...\n", len(books))
+	for i, book := range books {
+		fmt.Printf("[%d/%d] Checking book: %s\n", i+1, len(books), book.Title)
 		// Find text content link
 		var downloadURL string
 		// Prioritize plain text utf-8, then plain text, then us-ascii
@@ -51,6 +54,7 @@ func (s *QuoteService) GetQuote(topic, author, lang, qType string) (*domain.Quot
 		}
 
 		// Step 3: Fetch content
+		fmt.Printf("Downloading content from: %s\n", downloadURL)
 		content, err := s.client.FetchBookContent(downloadURL)
 		if err != nil {
 			fmt.Printf("Failed to download book %s: %v\n", book.Title, err) // Log and continue
